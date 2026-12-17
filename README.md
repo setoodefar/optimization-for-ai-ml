@@ -11,7 +11,8 @@ This repository contains source code, practical examples, exercises, and supplem
 | مسیر | کار لازم |
 |---|---|
 | **اجرا در Colab** | [بازکردن اولین دفترچه](https://colab.research.google.com/github/setoodefar/optimization-for-ai-ml/blob/main/quick-start/first-run.ipynb) → Runtime → Run all. ممکن است ورود به حساب گوگل لازم باشد. |
-| **بدون حساب و بدون نصب** | در GitHub گزینهٔ Code → Download ZIP را بزنید، بسته را استخراج کنید و فایل [quick-start/run.html](quick-start/run.html) را در مرورگر باز کنید. |
+| **اجرا در مرورگر بدون حساب** | [آزمایش تعاملی فصل ۳](https://setoodefar.github.io/optimization-for-ai-ml/)؛ پارامتر را تغییر دهید و «اجرا» را بزنید. |
+| **اجرای آفلاین بدون نصب** | [دانلود بستهٔ ثابت V19](https://github.com/setoodefar/optimization-for-ai-ml/archive/refs/tags/v19.0.zip) → استخراج → بازکردن [quick-start/run.html](quick-start/run.html). |
 | **اجرای محلی** | python quick-start/gradient_descent.py --lr 0.1 --steps 20 --csv convergence.csv |
 | **Jupyter محلی** | python -m pip install -r requirements-notebook.txt و سپس python -m jupyterlab. هر مثال وابستگی‌های خودش را در README دارد. |
 
