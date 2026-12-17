@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اجرای سریع | کتاب بهینه‌سازی</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:#102d38;font:17px/1.7 Tahoma,sans-serif}
+main{max-width:900px;margin:auto;padding:20px}section{background:white;border:1px solid #d5e4e6;padding:18px;border-radius:12px}
+h1{font-size:1.55em}form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}label{display:grid;gap:3px}
+input{width:7em;font:inherit;direction:ltr}button{font:inherit;background:#005d5a;color:#fff;padding:6px 12px;border:0;border-radius:7px;cursor:pointer}
+svg{width:100%;height:auto;background:#fafdfd;direction:ltr}table{width:100%;text-align:center;direction:ltr;border-collapse:collapse}
+th,td{padding:4px;border-bottom:1px solid #e4eded}.hint{color:#344b53}.gd{color:#006763}.mom{color:#a7441c}
+</style>
+<main><h1>اجرای سریع · فصل ۳</h1><p>مقایسهٔ گرادیان نزولی و مومنتوم برای <b dir="ltr">f(x) = (x − 4)²</b>. بعد از بازشدن صفحه، محاسبه در خود مرورگر انجام می‌شود و حساب یا نصب نمی‌خواهد.</p>
+<p><a href="https://github.com/setoodefar/optimization-for-ai-ml#quick-start">مخزن و دفترچه‌های Colab</a></p><section><form id="settings">
+<label>نقطهٔ شروع<input id="x0" type="number" step="any" min="-10000" max="10000" value="0" required></label>
+<label>نرخ یادگیری<input id="lr" type="number" min="0.0001" max="3" step="any" value="0.1" required></label>
+<label>تعداد گام<input id="steps" type="number" min="1" max="100" step="1" value="20" required></label>
+<label>ضریب مومنتوم<input id="beta" type="number" min="0" max=".99" step="any" value=".8" required></label>
+<button>اجرا</button><button type="button" id="csv">دریافت CSV</button></form>
+<p id="info" aria-live="polite"></p>
+<p><b class="gd">گرادیان نزولی</b> · <b class="mom">مومنتوم</b> | محور عمودی لگاریتم مقدار تابع هدف است.</p>
+<svg id="chart" viewBox="0 0 640 260" role="img" aria-label="نمودار همگرایی"></svg>
+<div style="overflow:auto"><table><thead><tr><th>Step</th><th>GD: x</th><th>GD: f(x)</th><th>Momentum: x</th><th>Momentum: f(x)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="hint">اول با تنظیم پیش‌فرض اجرا کنید. بعد نرخ ۱٫۱ را امتحان کنید. در همین مثال، گرادیان نزولی وقتی نرخ یادگیری بین صفر و یک باشد همگرا می‌شود. در حالت مومنتوم امکان نوسان هست. جدول پیش‌نمایش ۱۱ گام اول را نشان می‌دهد؛ همهٔ گام‌ها در CSV هستند.</p></section></main>
+<script>
+'use strict';
+function simulate(x,lr,steps,beta){let v=0,out=[];for(let i=0;i<=steps;i++){let f=(x-4)**2;if(!Number.isFinite(f)||f>1e200)break;out.push([i,x,2*(x-4),f]);v=beta*v+2*(x-4);x-=lr*v;}return out}
+const $=s=>document.getElementById(s),form=$('settings');let data=[];
+function run(e){if(e)e.preventDefault();if(!form.reportValidity())return;
+const [x0,lr,steps,beta]=['x0','lr','steps','beta'].map(k=>$(k).valueAsNumber);
+const a=simulate(x0,lr,steps,0),b=simulate(x0,lr,steps,beta);data=[['gd',a],['momentum',b]];
+const fmt=x=>x==null?'—':Number(x).toPrecision(5);
+$('info').textContent='نتیجهٔ گام آخر: گرادیان نزولی x = '+fmt(a.at(-1)?.[1])+'، مومنتوم x = '+fmt(b.at(-1)?.[1])+'؛ جواب دقیق x = 4.';
+const z=r=>Math.log10(Math.max(r[3],1e-12)),ys=[...a,...b].map(z),lo=Math.min(...ys),hi=Math.max(...ys);
+const loc=r=>[50+550*r[0]/steps,218-182*(z(r)-lo)/Math.max(1,hi-lo)].join(',');
+$('chart').innerHTML='<path d="M50 20V218H614" fill="none" stroke="#617d81"/><text x="52" y="16" font-size="12">log10 f(x)</text><text x="560" y="240" font-size="12">Iteration</text>'+[[a,'#006763'],[b,'#a7441c']].map(([rows,c])=>'<polyline fill="none" stroke="'+c+'" stroke-width="3" points="'+rows.map(loc).join(' ')+'"/>').join('');
+$('rows').innerHTML=Array.from({length:Math.min(Math.max(a.length,b.length),11)},(_,i)=>'<tr>'+[i,fmt(a[i]?.[1]),fmt(a[i]?.[3]),fmt(b[i]?.[1]),fmt(b[i]?.[3])].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+}
+form.addEventListener('submit',run);
+$('csv').addEventListener('click',()=>{const lines=['method,step,x,gradient,objective',...data.flatMap(([m,rs])=>rs.map(r=>[m,...r].join(',')))];const url=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='convergence.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)});
+run();
+</script></html>
